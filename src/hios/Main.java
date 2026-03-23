@@ -1,104 +1,173 @@
 package hios;
 
-import java.util.ArrayList;
-import java.util.InputMismatchException;
 import java.util.Scanner;
+import java.util.InputMismatchException;
+import java.util.ArrayList;
 
-public class Main {
-	private static ArrayList<Patient> patients = new ArrayList<>();
+public class Main{
 	private static Scanner sc = new Scanner(System.in);
+	private static ArrayList<Patient> patients = new ArrayList<>();
 	
-	public static void main(String args[]) {
+	public static void main(String[] args) {
 		int choice;
-		
 		do {
-				displayMenu();
-				choice = readInt("Enter choice: ");
-				switch(choice) {
-				case 1: addInPatient();
-						break;
-				case 2: addOutPatient();
-						break;
-				case 3: addEmerPatient();
-						break;
-				case 4: displayAllBills();
-						break;
-				case 5: System.out.println("Exiting program...");
-				}
-				default: System.out.println("Invalid Input");
-		}
-		while(choice != 5)
-		
+			System.out.println("=== Smart Hospital Billing ===");
+			displayMenu();
+			System.out.println("Enter choice: ");
+			choice = sc.nextInt();
+			
+			switch(choice) {
+			case 1: addInPatient();
+					break;
+			case 2: addOutPatient();
+					break;
+			case 3: addEmerPatient();
+			        break;
+			case 4: displayBills();
+					break;
+			case 5: System.out.println("Exiting Program");
+					break;
+			default:System.out.println("Invalid Input! Input 1 - 5 Only!");
+					break;
+			}
+			
+		}while(choice != 5);
 	}
 	
-	public void displayMenu() {
-		System.out.println("---Choose your type of patient---");
-		System.out.println("1: In Patient");
-		System.out.println("2: Out Patient");
-		System.out.println("3: Emergency Patient");
-		System.out.println("4: Display Bills");
-		System.out.println("5: Exit Program");
-
+	public static void displayMenu() {
+		System.out.println("1: Add In Patient");
+		System.out.println("2: Add Out Patient");
+		System.out.println("3: Add Emergency Patient");
+		System.out.println("4: Display all Bills");
+		System.out.println("5: Exit program");
 	}
 	
-	//		
-	public int readInt(String prompt) {
+	public static int readInt(String prompt) {
 		while(true) {
-			try{
+			try {
 				System.out.println(prompt);
 				int value = sc.nextInt();
 				sc.nextLine();
 				return value;
-			}catch(InputMismatchException ime) {
-				System.err.println("Invalid input! Integer only");
+			}
+			catch(InputMismatchException e) {
+				System.err.println("Invalid Input! Input Integer Only!");
+				sc.nextLine();
 			}
 		}
-		 
 	}
 	
-	public double readDouble(String prompt) {
+	public static double readDouble(String prompt) {
 		while(true) {
 			try {
 				System.out.println(prompt);
 				double value = sc.nextDouble();
 				sc.nextLine();
 				return value;
-			}catch(InputMismatchException ime) {
-				System.err.println("Invalid input! Input a decimal only!");
+			}
+			catch(InputMismatchException e) {
+				System.err.println("Invalid Input!");
+				sc.nextLine();
+
 			}
 		}
 	}
 	
-	public int readPositiveInt(String prompt) throws IllegalArgumentException{
+	public static int readPositiveInteger(String prompt) throws IllegalArgumentException {
 		int value = readInt(prompt);
 		if(value <= 0) {
-			throw new IllegalArgumentException("Value must be positive");
+			throw new IllegalArgumentException("Input must be positive!s");
 		}
 		return value;
 	}
 	
-	public double readPositiveDouble(String prompt) throws IllegalArgumentException {
+	public static double readPositiveDouble(String prompt) throws InvalidChargeException {
 		double value = readDouble(prompt);
 		if(value <= 0) {
-			throw new IllegalArgumentException("Value must be positive!");
+			throw new InvalidChargeException("Invalid Charge! Input positive charge!");
 		}
 		return value;
 	}
 	
-	public void addInPatient() {
-		System.out.println("------Add In Patient-------");
-		int id = readInt("Enter Patient ID: ");
-		System.out.println("Enter name: ");
-		String name = sc.nextLine();
-		double consF = readDouble("Enter Consultation Fee: ");
-		int days = readInt("For how many days: ");
-		double rate = readDouble("Enter rate: ");
-		
+	
+	public static void addInPatient() {
+		try{
+			System.out.println();
+			System.out.println("----- Add In Patient -----");
+			int id = readPositiveInteger("Enter your ID");
+			System.out.println("Enter your name: ");
+			String name = sc.nextLine();
+			double consF = readPositiveDouble("Enter Consulation Fee: ");
+			int days = readPositiveInteger("For how many days? ");
+			double rate = readPositiveDouble("Enter rate: ");
+			double medicine = readPositiveDouble("Enter medicine fee: ");
+			
+			InPatient ip = new InPatient(id, name, consF, days, rate, medicine);
+			patients.add(ip);
+			System.out.println("In Patient Added Successfully!");
+			System.out.println();
+		} catch(IllegalArgumentException e ) {
+			System.err.println("Error: " + e.getMessage());
+		}catch(InvalidChargeException e) {
+			System.err.println("Error: " + e.getMessage());
+		}
 	}
 	
-	public void addOutPatient() {}
+	public static void addOutPatient() {
+		try {
+			System.out.println();
+			System.out.println("---- Add Out Patient ----");
+			int id = readPositiveInteger("Enter Patient ID: ");
+			System.out.println("Enter name: ");
+			String name = sc.nextLine();
+			double consF = readPositiveDouble("Enter Consulation Fee: ");
+			double labF = readPositiveDouble("Enter Laboratory Fee: ");
+			double medicine = readPositiveDouble("Enter medicine fee: ");
+			
+			OutPatient op = new OutPatient(id, name, consF, labF, medicine);
+			patients.add(op);
+			System.out.println("Out Patient Added Successfully!");
+			System.out.println();
+		}catch(IllegalArgumentException e) {
+			System.err.println("Error: " + e.getMessage());
+		} catch(InvalidChargeException e) {
+			System.err.println("Error: " + e.getMessage());
+		}
+	}
 	
-	public void addEmerPatient() {}
+	public static void addEmerPatient() {
+		try{
+			System.out.println();
+			System.out.println("---- Add Emergency Patient ----");
+			int id = readPositiveInteger("Enter Patient ID: ");
+			System.out.println("Enter name: ");
+			String name = sc.nextLine();
+			double consF = readPositiveDouble("Enter Consulation Fee: ");
+			double emerF = readPositiveDouble("Enter Emergency Fee: ");
+			double medicine = readPositiveDouble("Enter medicine fee: ");
+
+			EmergencyPatient ep = new EmergencyPatient(id, name, consF, emerF, medicine);
+			patients.add(ep);
+			System.out.println("Emergency Patient Added");
+			System.out.println();
+		}catch(IllegalArgumentException e) {
+			System.err.println("Error: " + e.getMessage());
+		}catch(InvalidChargeException e) {
+			System.err.println("Error: " + e.getMessage());
+		}
+	}
 	
-	public void displayAllBills() {}
+	public static void displayBills() {
+		System.out.println();
+		System.out.println("---- Bills Computation ----");
+		
+		if(patients.isEmpty()) {
+			System.out.println("No Patient has been added yet");
+			return;
+		}	
+		
+		for(Patient p : patients) {
+			System.out.printf("Patient ID: %d | Name: %s | Total Bill: %.2f", p.getId(), p.getName(), p.payDetails());
+		}
+	}
 }
