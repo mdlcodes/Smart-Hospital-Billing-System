@@ -11,6 +11,7 @@ public class Main{
 	public static void main(String[] args) {
 		int choice;
 		do {
+			System.out.println();
 			System.out.println("=== Smart Hospital Billing ===");
 			displayMenu();
 			System.out.println("Enter choice: ");
@@ -25,13 +26,16 @@ public class Main{
 			        break;
 			case 4: displayBills();
 					break;
-			case 5: System.out.println("Exiting Program");
+			case 5: searchPatient();
+					break;
+			case 6: System.out.println("Exiting Program");
 					break;
 			default:System.out.println("Invalid Input! Input 1 - 5 Only!");
 					break;
 			}
 			
-		}while(choice != 5);
+		}while(choice != 6);
+		
 	}
 	
 	public static void displayMenu() {
@@ -39,7 +43,8 @@ public class Main{
 		System.out.println("2: Add Out Patient");
 		System.out.println("3: Add Emergency Patient");
 		System.out.println("4: Display all Bills");
-		System.out.println("5: Exit program");
+		System.out.println("5: Search Patient ID");
+		System.out.println("6: Exit program");
 	}
 	
 	public static int readInt(String prompt) {
@@ -156,6 +161,28 @@ public class Main{
 			System.err.println("Error: " + e.getMessage());
 		}
 	}
+	
+	public static void searchPatient() {
+		
+		if(patients.isEmpty()) {
+			System.out.println("No Patient has been added yet");
+			return;
+		}	
+		
+		System.out.println();
+		System.out.println("---- ID SEARCH ----");
+		int id = readPositiveInteger("Enter ID to search: ");
+		boolean found = false;
+		for(Patient p : patients) {
+			if(p.getId() == id) {
+				System.out.printf("Patient ID: %d | Name: %s | Total Bill: %.2f \n", p.getId(), p.getName(), p.payDetails());
+				System.out.println("Patient " + p.getId() + " found!");
+				found = true;
+			}
+		}
+	}
+	
+	
 	
 	public static void displayBills() {
 		System.out.println();
