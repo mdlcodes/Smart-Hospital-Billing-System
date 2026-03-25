@@ -3,6 +3,7 @@ package hios;
 import java.util.Scanner;
 import java.util.InputMismatchException;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 public class Main{
 	private static Scanner sc = new Scanner(System.in);
@@ -28,13 +29,15 @@ public class Main{
 					break;
 			case 5: searchPatient();
 					break;
-			case 6: System.out.println("Exiting Program");
+			case 6: removePatient();
+					break;
+			case 7: System.out.println("Exiting Program");
 					break;
 			default:System.out.println("Invalid Input! Input 1 - 5 Only!");
 					break;
 			}
 			
-		}while(choice != 6);
+		}while(choice != 7);
 		
 	}
 	
@@ -44,7 +47,9 @@ public class Main{
 		System.out.println("3: Add Emergency Patient");
 		System.out.println("4: Display all Bills");
 		System.out.println("5: Search Patient ID");
-		System.out.println("6: Exit program");
+		System.out.println("6: Remove Patient");
+		System.out.println("7: Exit program");
+
 	}
 	
 	public static int readInt(String prompt) {
@@ -100,6 +105,7 @@ public class Main{
 			System.out.println();
 			System.out.println("----- Add In Patient -----");
 			int id = readPositiveInteger("Enter your ID");
+			avoidDupli(id);
 			System.out.println("Enter your name: ");
 			String name = sc.nextLine();
 			double consF = readPositiveDouble("Enter Consulation Fee: ");
@@ -123,6 +129,7 @@ public class Main{
 			System.out.println();
 			System.out.println("---- Add Out Patient ----");
 			int id = readPositiveInteger("Enter Patient ID: ");
+			avoidDupli(id);
 			System.out.println("Enter name: ");
 			String name = sc.nextLine();
 			double consF = readPositiveDouble("Enter Consulation Fee: ");
@@ -145,6 +152,7 @@ public class Main{
 			System.out.println();
 			System.out.println("---- Add Emergency Patient ----");
 			int id = readPositiveInteger("Enter Patient ID: ");
+			avoidDupli(id);
 			System.out.println("Enter name: ");
 			String name = sc.nextLine();
 			double consF = readPositiveDouble("Enter Consulation Fee: ");
@@ -171,6 +179,7 @@ public class Main{
 		
 		System.out.println();
 		System.out.println("---- ID SEARCH ----");
+		try {
 		int id = readPositiveInteger("Enter ID to search: ");
 		boolean found = false;
 		for(Patient p : patients) {
@@ -178,8 +187,56 @@ public class Main{
 				System.out.printf("Patient ID: %d | Name: %s | Total Bill: %.2f \n", p.getId(), p.getName(), p.payDetails());
 				System.out.println("Patient " + p.getId() + " found!");
 				found = true;
+				break;
+			} 
+			
+			if(found) {
+				System.out.println("Patient not found! ");
+				found = false;
 			}
 		}
+	}catch(IllegalArgumentException e) {
+		System.out.println("Error: " + e.getMessage());
+	}
+	}
+	
+	public static void removePatient() {
+		System.out.println("==== Remove Patient ====");
+			
+			if(patients.isEmpty()){
+				System.out.println("No Patient has been added yet!");
+			}
+			
+		try {
+			int id = readPositiveInteger("Enter Patient ID to remove");
+			boolean removed = false;
+			Iterator<Patient> iterator = patients.iterator();
+			while(iterator.hasNext()) {
+				Patient p = iterator.next();
+				
+				if(p.getId() == id) {
+					iterator.remove();
+					System.out.println("Patient " + id + " has been removed!");
+					removed = true;
+					break;
+				}
+			}
+		} catch(IllegalArgumentException e) {
+			System.out.println("Error: " + e.getMessage());
+		}
+	}
+	
+	//add a checker to avoid duplicate IDs
+	public static int avoidDupli(int id) {
+		
+		for(Patient p : patients) {
+			if(p.getId() == id) {
+				System.out.println("Existing ID!");
+				System.out.println("Input another ID: ");
+				id = sc.nextInt();
+			}
+		}
+		return id;
 	}
 	
 	
@@ -193,8 +250,10 @@ public class Main{
 			return;
 		}	
 		
+		System.out.printf("%-20s %-20s %-15s%n", "Patient ID", "Name", "Total Bill");
 		for(Patient p : patients) {
-			System.out.printf("Patient ID: %d | Name: %s | Total Bill: %.2f", p.getId(), p.getName(), p.payDetails());
+			System.out.printf("%-20d %-20s %-15f%n", p.getId(), p.getName(), p.payDetails());
+			System.out.println();
 		}
 	}
 }
