@@ -276,13 +276,13 @@ public class Main{
 				
 				if(patientToEdit instanceof InPatient) {
 					InPatient ip = (InPatient) patientToEdit;
-					System.out.printf("Days: %d\n Room Rate: %.2d\nMedicine: %.2d\n", ip.getDays(), ip.getRate(), ip.getMedicine());
+					System.out.printf("Days: %d\nRoom Rate: %.2f\nMedicine: %.2f\n", ip.getDays(), ip.getRate(), ip.getMedicine());
 				}else if(patientToEdit instanceof OutPatient) {
 					OutPatient op = (OutPatient) patientToEdit;
-					System.out.printf("Laboratory Fee: %.2f\nMedicine: %.2f", op.getLabFee(), op.getMedicine());
+					System.out.printf("Laboratory Fee: %.2f\nMedicine: %.2f\n", op.getLabFee(), op.getMedicine());
 				}else if(patientToEdit instanceof EmergencyPatient) {
 					EmergencyPatient ep = (EmergencyPatient) patientToEdit;
-					System.out.printf("Emergency Fee: %.2f\nMedicine Fee: %.2f");
+					System.out.printf("Emergency Fee: %.2f\nMedicine Fee: %.2f\n", ep.getEmergencyFee(), ep.getMedicine());
 				}
 				
 				int choice;
@@ -291,11 +291,11 @@ public class Main{
 					System.out.print("1: Name\n 2: Consultation Fee");
 					
 					if(patientToEdit instanceof InPatient) {
-						System.out.println("3: Days\n 4: Rate\n 5: Medicine ");
+						System.out.println("3: Days\n 4: Rate\n 5: Medicine");
 					} else if(patientToEdit instanceof OutPatient) {
-						System.out.print("3: Laboratory Fee\n 4: Medicine");
+						System.out.print("3: Laboratory Fee\n 4: Medicine\n");
 					} else if(patientToEdit instanceof EmergencyPatient) {
-						System.out.print("3: Emergency Fee\n4: Medicine");
+						System.out.print("3: Emergency Fee\n4: Medicine\n");
 					}
 					
 					System.out.println("0: Finish Editing");
