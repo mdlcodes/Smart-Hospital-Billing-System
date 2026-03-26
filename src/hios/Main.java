@@ -31,13 +31,15 @@ public class Main{
 					break;
 			case 6: removePatient();
 					break;
-			case 7: System.out.println("Exiting Program");
+			case 7: editPatient();
+					break;
+			case 8: System.out.println("Exiting Program");
 					break;
 			default:System.out.println("Invalid Input! Input 1 - 5 Only!");
 					break;
 			}
 			
-		}while(choice != 7);
+		}while(choice != 8);
 		
 	}
 	
@@ -48,7 +50,8 @@ public class Main{
 		System.out.println("4: Display all Bills");
 		System.out.println("5: Search Patient ID");
 		System.out.println("6: Remove Patient");
-		System.out.println("7: Exit program");
+		System.out.println("7: Edit Patient Details");
+		System.out.println("8: Exit program");
 
 	}
 	
@@ -117,7 +120,7 @@ public class Main{
 			patients.add(ip);
 			System.out.println("In Patient Added Successfully!");
 			System.out.println();
-		} catch(IllegalArgumentException e ) {
+		}catch(IllegalArgumentException e ) {
 			System.err.println("Error: " + e.getMessage());
 		}catch(InvalidChargeException e) {
 			System.err.println("Error: " + e.getMessage());
@@ -142,7 +145,7 @@ public class Main{
 			System.out.println();
 		}catch(IllegalArgumentException e) {
 			System.err.println("Error: " + e.getMessage());
-		} catch(InvalidChargeException e) {
+		}catch(InvalidChargeException e) {
 			System.err.println("Error: " + e.getMessage());
 		}
 	}
@@ -189,19 +192,18 @@ public class Main{
 				found = true;
 				break;
 			} 
-			
 			if(found) {
 				System.out.println("Patient not found! ");
 				found = false;
 			}
 		}
-	}catch(IllegalArgumentException e) {
+		}catch(IllegalArgumentException e) {
 		System.out.println("Error: " + e.getMessage());
-	}
+		}
 	}
 	
 	public static void removePatient() {
-		System.out.println("==== Remove Patient ====");
+			System.out.println("==== Remove Patient ====");
 			
 			if(patients.isEmpty()){
 				System.out.println("No Patient has been added yet!");
@@ -227,19 +229,144 @@ public class Main{
 	}
 	
 	//add a checker to avoid duplicate IDs
-	public static int avoidDupli(int id) {
-		
-		for(Patient p : patients) {
-			if(p.getId() == id) {
-				System.out.println("Existing ID!");
-				System.out.println("Input another ID: ");
-				id = sc.nextInt();
+	 public static int avoidDupli(int id) {
+	        while (true) {
+	            boolean duplicate = false;
+	            for (Patient p : patients) {
+	                if (p.getId() == id) {
+	                    duplicate = true;
+	                    break;
+	                }
+	            }
+	            if (!duplicate) {
+	                return id;
+	            }
+	            System.out.println("ID already exists! Please enter a different ID:");
+	            id = sc.nextInt();
+	            sc.nextLine();
+	        }
+	    }
+	
+	public static void editPatient() {
+			System.out.println("==== Edit Patient Details ====");
+			if(patients.isEmpty()) {
+				System.out.println("No Patient has been added yet.");
+				return;
 			}
-		}
-		return id;
+			try {
+				System.out.println("Enter Patient ID: ");
+				int id = sc.nextInt();
+				
+				boolean found = false;
+				
+				Patient patientToEdit = null;
+				for(Patient p : patients) {
+					if(p.getId() == id) {
+						patientToEdit = p;
+						System.out.println("==== Current Details of Patient " + id + " ====");
+						System.out.printf("%-20s %-20s %-25s\n", "Patient ID", "Name", "Consultation Fee");
+						System.out.printf("%-20d %-20s %-25f\n", p.getId(), p.getName(), p.getConsFee());
+						found = true;
+					} 
+				}
+				
+				if(!found){
+					System.out.println("Patient ID not found! Cannot edit Details");
+				}
+				
+				if(patientToEdit instanceof InPatient) {
+					InPatient ip = (InPatient) patientToEdit;
+					System.out.printf("Days: %d\n Room Rate: %.2d\nMedicine: %.2d\n", ip.getDays(), ip.getRate(), ip.getMedicine());
+				}else if(patientToEdit instanceof OutPatient) {
+					OutPatient op = (OutPatient) patientToEdit;
+					System.out.printf("Laboratory Fee: %.2f\nMedicine: %.2f", op.getLabFee(), op.getMedicine());
+				}else if(patientToEdit instanceof EmergencyPatient) {
+					EmergencyPatient ep = (EmergencyPatient) patientToEdit;
+					System.out.printf("Emergency Fee: %.2f\nMedicine Fee: %.2f");
+				}
+				
+				int choice;
+				do {
+					System.out.println("What would you like to edit? ");
+					System.out.print("1: Name\n 2: Consultation Fee");
+					
+					if(patientToEdit instanceof InPatient) {
+						System.out.println("3: Days\n 4: Rate\n 5: Medicine ");
+					} else if(patientToEdit instanceof OutPatient) {
+						System.out.print("3: Laboratory Fee\n 4: Medicine");
+					} else if(patientToEdit instanceof EmergencyPatient) {
+						System.out.print("3: Emergency Fee\n4: Medicine");
+					}
+					
+					System.out.println("0: Finish Editing");
+					System.out.println("Enter your choice: ");
+					choice = sc.nextInt();
+					
+					try {
+						switch(choice) {
+						case 1: System.out.println("Enter new name: ");
+								String newName = sc.nextLine();
+								patientToEdit.setName(newName);
+								System.out.println("Name has been changed to " + patientToEdit.getName());
+								break;
+						case 2: System.out.println("Enter new Consultation Fee: ");
+								double newConsFee = sc.nextDouble();
+								patientToEdit.setConsF(newConsFee);
+								System.out.println("Consultation Fee has been changed!");
+								break;
+						case 3: if(patientToEdit instanceof InPatient) {
+									System.out.println("Enter Days: ");
+									int newDays = sc.nextInt();
+									((InPatient) patientToEdit).setDays(newDays);
+									System.out.println("Days Updated!");
+								}else if (patientToEdit instanceof OutPatient) {
+									System.out.println("Enter new Laboratory Fee: ");
+									// add a checker if ever the user entered the same amount as before
+									double newLabF = sc.nextDouble();
+									((OutPatient)patientToEdit).setLabFee(newLabF);
+									System.out.println("Laboratory Fee has been changed!");
+								}else if(patientToEdit instanceof EmergencyPatient) {
+									System.out.println("Enter new Emergency Fee: ");
+									double newEmergencyFee = sc.nextDouble();
+									((EmergencyPatient) patientToEdit).setEmergencyFee(newEmergencyFee);
+									System.out.println("New Emergency Fee has been set!");
+									
+								}break;
+						case 4: if(patientToEdit instanceof InPatient) {
+									System.out.println("Enter new rate: ");
+									double newRate = sc.nextDouble();
+									((InPatient) patientToEdit).setRate(newRate);
+									System.out.println("Rate successfully updated!");
+						}		else if(patientToEdit instanceof OutPatient) {
+									System.out.println("Enter new Medicine Fee: ");
+									double newMedicine = sc.nextDouble();
+									((OutPatient) patientToEdit).setMedicine(newMedicine);
+									System.out.println("Medicine Fee has been changed!");
+						}		else if(patientToEdit instanceof EmergencyPatient) {
+						}			System.out.println("Enter new Medicine Fee: ");
+									double newMedicine = sc.nextDouble();
+									((OutPatient) patientToEdit).setMedicine(newMedicine);
+									System.out.println("Medicine Fee has been changed!");
+									break;
+						case 5: System.out.println("Enter new Medicine Fee: ");
+								double nMedicine = sc.nextDouble();
+								((InPatient) patientToEdit).setMedicine(nMedicine);
+								System.out.println("Medicine Fee has been changed!");
+								break;
+						case 0: break;
+						}		
+						
+					}catch(IllegalArgumentException e) {
+						System.out.println("Error: " + e.getMessage());
+					}
+				
+				}while(choice != 0);
+				
+				}catch(IllegalArgumentException e) {
+				System.out.println("Error: " + e.getMessage());
+				}
 	}
-	
-	
+		
 	
 	public static void displayBills() {
 		System.out.println();
@@ -249,7 +376,6 @@ public class Main{
 			System.out.println("No Patient has been added yet");
 			return;
 		}	
-		
 		System.out.printf("%-20s %-20s %-15s%n", "Patient ID", "Name", "Total Bill");
 		for(Patient p : patients) {
 			System.out.printf("%-20d %-20s %-15f%n", p.getId(), p.getName(), p.payDetails());

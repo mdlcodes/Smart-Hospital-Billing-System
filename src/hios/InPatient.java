@@ -3,14 +3,18 @@ package hios;
 public class InPatient extends Patient{
 	private int days;
 	private double rate;
-	private double medicine;
 	
 	public InPatient(int pId, String pName, double consFee, int days, double rate, double medicine) {
-		super(pId, pName, consFee);
-		
+		super(pId, pName, consFee, medicine);
 		this.days= days;
 		this.rate = rate;
-		this.medicine = medicine;
+	}
+	
+	public void setDays(int days) {
+		this.days = days;
+	}
+	public void setRate(double rate) {
+		this.rate = rate;
 	}
 	
 	public int getDays() {
@@ -19,12 +23,11 @@ public class InPatient extends Patient{
 	public double getRate() {
 		return rate;
 	}
-	public double getMedicine() {
-		return medicine;
-	}
+	
+	
 	
 	@Override
 	public double payDetails() {
-		return getConsFee() + (days * rate) + medicine;
+		return getConsFee() + (days * rate) + getMedicine();
 	}
 }
